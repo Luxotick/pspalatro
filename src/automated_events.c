@@ -3624,7 +3624,8 @@ bool automated_event_ceremonial_dagger()
     return true;
 }
 
-#define SELECT_BLIND_CURRENT_JOKER  0
+#define SELECT_BLIND_CURRENT_JOKER      0
+#define SELECT_BLIND_BURGLAR_TRIGGERS   1
 
 // Select blind events
 
@@ -3635,6 +3636,9 @@ bool automated_event_select_blind()
     AUTO_EVENT_STAGE()
     {
         AUTO_EVENT_SET_VAL(SELECT_BLIND_CURRENT_JOKER, 0)
+        AUTO_EVENT_SET_VAL(SELECT_BLIND_BURGLAR_TRIGGERS, 0)
+
+        game_reset_round_hands_and_discards();
 
         if (g_game_state.jokers.joker_count == 0)
         {
@@ -3662,6 +3666,7 @@ bool automated_event_select_blind()
                 break;
             case JOKER_TYPE_BURGLAR:
                 event_add_shake_joker(AUTO_EVENT_VAL(SELECT_BLIND_CURRENT_JOKER), 30);
+                AUTO_EVENT_INC(SELECT_BLIND_BURGLAR_TRIGGERS)
                 g_game_state.current_hands += 3;
                 g_game_state.current_discards = 0;
                 AUTO_EVENT_CALL(AUTOMATED_EVENT_WAIT, 1, 30)
@@ -3699,6 +3704,8 @@ bool automated_event_select_blind()
 
     AUTO_EVENT_NAMED_STAGE(AFTER_JOKERS)
     {
+        int burglar_triggers = AUTO_EVENT_VAL(SELECT_BLIND_BURGLAR_TRIGGERS);
+
         if (game_util_is_boss_blind_active(BOSS_BLIND_AMBER_ACORN))
         {
             for (int i = 0; i < g_game_state.jokers.joker_count; i++)
@@ -3716,6 +3723,12 @@ bool automated_event_select_blind()
         }
 
         game_go_to_stage(GAME_STAGE_INGAME, GAME_SUBSTAGE_INGAME_PICK_HAND);
+
+        if (burglar_triggers > 0)
+        {
+            g_game_state.current_hands += 3 * burglar_triggers;
+            g_game_state.current_discards = 0;
+        }
     }
 
     AUTO_EVENT_END()

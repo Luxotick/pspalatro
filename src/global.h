@@ -1072,6 +1072,7 @@ void game_set_card_name(struct Card *card, char *name);
 
 int game_get_selected_poker_hand(struct Card *cards[], int card_count, int scoring_cards[], int *scoring_cards_count);
 
+void game_reset_round_hands_and_discards();
 void game_start_ingame();
 void game_go_to_next_blind();
 void game_start_ingame();

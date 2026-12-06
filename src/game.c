@@ -1749,6 +1749,14 @@ void game_sort_hand()
     }
 }
 
+void game_reset_round_hands_and_discards()
+{
+    g_game_state.current_hands = game_util_get_hands();
+    g_game_state.current_discards = game_util_get_discards();
+    if (game_util_is_boss_blind_active(BOSS_BLIND_WATER)) g_game_state.current_discards = 0;
+    if (game_util_is_boss_blind_active(BOSS_BLIND_NEEDLE)) g_game_state.current_hands = 1;
+}
+
 void game_start_ingame()
 {
     g_hand_not_allowed = false;
@@ -1790,10 +1798,7 @@ void game_start_ingame()
 
     g_game_state.moving_card = false;
 
-    g_game_state.current_hands = game_util_get_hands();
-    g_game_state.current_discards = game_util_get_discards();
-    if (game_util_is_boss_blind_active(BOSS_BLIND_WATER)) g_game_state.current_discards = 0;
-    if (game_util_is_boss_blind_active(BOSS_BLIND_NEEDLE)) g_game_state.current_hands = 1;
+    game_reset_round_hands_and_discards();
 
     game_set_hand_y(DRAW_HAND_Y);
 
